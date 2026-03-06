@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UltraCalc — 200+ Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Oxanium:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --surface: #0d1821;
+    --surface2: #0f2030;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff14;
+    --accent4: #bf5af2;
+    --text: #e8f4fd;
+    --muted: #4a7a9b;
+    --border: #1a3a52;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+    --glow2: 0 0 20px rgba(255,107,53,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Oxanium', sans-serif;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(191,90,242,0.05) 0%, transparent 50%);
+  }
+  header {
+    text-align: center;
+    padding: 24px 16px 8px;
+    background: linear-gradient(180deg, rgba(0,212,255,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-family: 'Oxanium', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 0.1em;
+    background: linear-gradient(90deg, var(--accent), var(--accent4), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.15em; margin-top: 4px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  /* Display */
+  .display-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+  .display-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent4));
+  }
+  #expr {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-height: 18px;
+    word-break: break-all;
+  }
+  #result {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    word-break: break-all;
+    min-height: 2.2rem;
+  }
+  #status { font-size: 0.7rem; color: var(--accent3); margin-top: 4px; min-height: 16px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Grid buttons */
+  .btn-grid {
+    display: grid;
+    gap: 7px;
+  }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .g6 { grid-template-columns: repeat(6, 1fr); }
+
+  .btn {
+    padding: 11px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.3;
+    user-select: none;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); }
+  .btn:active { transform: translateY(0) scale(0.97); }
+  .btn.num { background: #0d1f2d; }
+  .btn.op { color: var(--accent); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+  .btn.fn { color: var(--accent4); border-color: rgba(191,90,242,0.3); background: rgba(191,90,242,0.06); }
+  .btn.fn:hover { border-color: var(--accent4); color: var(--accent4); box-shadow: 0 0 14px rgba(191,90,242,0.3); }
+  .btn.eq { background: linear-gradient(135deg, var(--accent), #0099bb); color: #000; border-color: var(--accent); font-weight: 800; font-size: 1rem; }
+  .btn.eq:hover { box-shadow: 0 0 24px rgba(0,212,255,0.6); }
+  .btn.clr { color: var(--accent2); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.06); }
+  .btn.clr:hover { border-color: var(--accent2); box-shadow: var(--glow2); }
+  .btn.spec { color: var(--accent3); border-color: rgba(57,255,20,0.3); background: rgba(57,255,20,0.06); }
+  .btn.spec:hover { border-color: var(--accent3); box-shadow: 0 0 14px rgba(57,255,20,0.3); }
+  .btn.wide { grid-column: span 2; }
+
+  /* Inputs for multi-input calculators */
+  .input-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-group input:focus, .input-group select:focus { border-color: var(--accent); }
+  .input-group select option { background: var(--surface); }
+  .inputs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inputs-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .calc-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Oxanium', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .calc-btn:hover { box-shadow: 0 0 24px rgba(0,212,255,0.5); transform: translateY(-1px); }
+  .result-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+    display: none;
+    white-space: pre-wrap;
+  }
+  .section-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin: 12px 0 6px;
+    padding-left: 2px;
+    border-left: 2px solid var(--accent4);
+    padding-left: 8px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ ULTRACALC</h1>
+  <p>200+ OPERATIONS · SCIENTIFIC · PHYSICS · MATH · GEOMETRY · FINANCE · MORE</p>
+</header>
+
+<div class="container">
+  <!-- Display -->
+  <div class="display-box">
+    <div id="expr"></div>
+    <div id="result">0</div>
+    <div id="status"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('basic')">Basic</button>
+    <button class="tab" onclick="showPanel('scientific')">Scientific</button>
+    <button class="tab" onclick="showPanel('number')">Number Theory</button>
+    <button class="tab" onclick="showPanel('geometry')">Geometry</button>
+    <button class="tab" onclick="showPanel('physics')">Physics</button>
+    <button class="tab" onclick="showPanel('finance')">Finance</button>
+    <button class="tab" onclick="showPanel('stats')">Statistics</button>
+    <button class="tab" onclick="showPanel('convert')">Converter</button>
+    <button class="tab" onclick="showPanel('health')">Health & Age</button>
+  </div>
+
+  <!-- BASIC PANEL -->
+  <div class="panel active" id="panel-basic">
+    <div class="btn-grid g4">
+      <button class="btn clr wide" onclick="clearAll()">AC</button>
+      <button class="btn clr" onclick="backspace()">⌫</button>
+      <button class="btn op" onclick="append('%')">%</button>
+      <button class="btn fn" onclick="append('Math.sqrt(')">√</button>
+      <button class="btn fn" onclick="append('Math.pow(')">xʸ</button>
+      <button class="btn num" onclick="append('7')">7</button>
+      <button class="btn num" onclick="append('8')">8</button>
+      <button class="btn num" onclick="append('9')">9</button>
+      <button class="btn op" onclick="append('/')">÷</button>
+      <button class="btn num" onclick="append('4')">4</button>
+      <button class="btn num" onclick="append('5')">5</button>
+      <button class="btn num" onclick="append('6')">6</button>
+      <button class="btn op" onclick="append('*')">×</button>
+      <button class="btn num" onclick="append('1')">1</button>
+      <button class="btn num" onclick="append('2')">2</button>
+      <button class="btn num" onclick="append('3')">3</button>
+      <button class="btn op" onclick="append('-')">−</button>
+      <button class="btn num wide" onclick="append('0')">0</button>
+      <button class="btn num" onclick="append('.')">.</button>
+      <button class="btn op" onclick="append('+')">+</button>
+      <button class="btn fn" onclick="append('(')"> ( </button>
+      <button class="btn fn" onclick="append(')')"> ) </button>
+      <button class="btn fn" onclick="append('Math.PI')">π</button>
+      <button class="btn fn" onclick="append('Math.E')">e</button>
+      <button class="btn eq wide" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <!-- SCIENTIFIC PANEL -->
+  <div class="panel" id="panel-scientific">
+    <div class="section-title">Trigonometry</div>
+    <div class="btn-grid g6">
+      <button class="btn fn" onclick="append('Math.sin(')">sin</button>
+      <button class="btn fn" onclick="append('Math.cos(')">cos</button>
+      <button class="btn fn" onclick="append('Math.tan(')">tan</button>
+      <button class="btn fn" onclick="append('Math.asin(')">asin</button>
+      <button class="btn fn" onclick="append('Math.acos(')">acos</button>
+      <button class="btn fn" onclick="append('Math.atan(')">atan</button>
+      <button class="btn fn" onclick="append('sinh(')">sinh</button>
+      <button class="btn fn" onclick="append('cosh(')">cosh</button>
+      <button class="btn fn" onclick="append('tanh(')">tanh</button>
+      <button class="btn fn" onclick="append('asinh(')">asinh</button>
+      <button class="btn fn" onclick="append('acosh(')">acosh</button>
+      <button class="btn fn" onclick="append('atanh(')">atanh</button>
+    </div>
+    <div class="section-title">Logarithms & Exponentials</div>
+    <div class="btn-grid g6">
+      <button class="btn fn" onclick="append('Math.log(')">ln</button>
+      <button class="btn fn" onclick="append('Math.log10(')">log₁₀</button>
+      <button class="btn fn" onclick="append('Math.log2(')">log₂</button>
+      <button class="btn fn" onclick="append('Math.exp(')">eˣ</button>
+      <button class="btn fn" onclick="append('Math.pow(10,')">10ˣ</button>
+      <button class="btn fn" onclick="append('Math.pow(2,')">2ˣ</button>
+    </div>
+    <div class="section-title">Powers & Roots</div>
+    <div class="btn-grid g6">
+      <button class="btn fn" onclick="append('Math.sqrt(')">√x</button>
+      <button class="btn fn" onclick="append('Math.cbrt(')">∛x</button>
+      <button class="btn fn" onclick="append('Math.pow(')">xʸ</button>
+      <button class="btn fn" onclick="append('1/(')">1/x</button>
+      <button class="btn fn" onclick="sqr()">x²</button>
+      <button class="btn fn" onclick="cube()">x³</button>
+    </div>
+    <div class="section-title">Rounding & Special</div>
+    <div class="btn-grid g6">
+      <button class="btn fn" onclick="append('Math.floor(')">floor</button>
+      <button class="btn fn" onclick="append('Math.ceil(')">ceil</button>
+      <button class="btn fn" onclick="append('Math.round(')">round</button>
+      <button class="btn fn" onclick="append('Math.abs(')">|x|</button>
+      <button class="btn fn" onclick="append('Math.sign(')">sgn</button>
+      <button class="btn fn" onclick="append('Math.trunc(')">trunc</button>
+      <button class="btn fn" onclick="append('Math.hypot(')">hypot</button>
+      <button class="btn fn" onclick="append('Math.atan2(')">atan2</button>
+      <button class="btn fn" onclick="append('Math.max(')">max</button>
+      <button class="btn fn" onclick="append('Math.min(')">min</button>
+      <button class="btn fn" onclick="append('Math.PI')">π</button>
+      <button class="btn fn" onclick="append('Math.E')">e</button>
+    </div>
+    <div style="margin-top:10px;" class="btn-grid g4">
+      <button class="btn clr" onclick="clearAll()">AC</button>
+      <button class="btn clr" onclick="backspace()">⌫</button>
+      <button class="btn op" onclick="append('(')"> ( </button>
+      <button class="btn op" onclick="append(')')"> ) </button>
+      <button class="btn num" onclick="append('7')">7</button>
+      <button class="btn num" onclick="append('8')">8</button>
+      <button class="btn num" onclick="append('9')">9</button>
+      <button class="btn op" onclick="append('/')">÷</button>
+      <button class="btn num" onclick="append('4')">4</button>
+      <button class="btn num" onclick="append('5')">5</button>
+      <button class="btn num" onclick="append('6')">6</button>
+      <button class="btn op" onclick="append('*')">×</button>
+      <button class="btn num" onclick="append('1')">1</button>
+      <button class="btn num" onclick="append('2')">2</button>
+      <button class="btn num" onclick="append('3')">3</button>
+      <button class="btn op" onclick="append('-')">−</button>
+      <button class="btn num wide" onclick="append('0')">0</button>
+      <button class="btn num" onclick="append('.')">.</button>
+      <button class="btn op" onclick="append('+')">+</button>
+      <button class="btn eq wide" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <!-- NUMBER THEORY PANEL -->
+  <div class="panel" id="panel-number">
+    <div class="inputs-row" style="margin-bottom:10px;">
+      <div class="input-group"><label>NUMBER A</label><input type="number" id="nt_a" placeholder="e.g. 12"></div>
+      <div class="input-group"><label>NUMBER B</label><input type="number" id="nt_b" placeholder="e.g. 18"></div>
+    </div>
+    <div class="btn-grid g4">
+      <button class="btn spec" onclick="ntCalc('lcm')">LCM</button>
+      <button class="btn spec" onclick="ntCalc('gcd')">GCD/HCF</button>
+      <button class="btn spec" onclick="ntCalc('isPrime')">Prime?</button>
+      <button class="btn spec" onclick="ntCalc('factors')">Factors</button>
+      <button class="btn spec" onclick="ntCalc('primeFactors')">Prime Factors</button>
+      <button class="btn spec" onclick="ntCalc('fibonacci')">Fibonacci(n)</button>
+      <button class="btn spec" onclick="ntCalc('factorial')">n! Factorial</button>
+      <button class="btn spec" onclick="ntCalc('nPr')">nPr</button>
+      <button class="btn spec" onclick="ntCalc('nCr')">nCr</button>
+      <button class="btn spec" onclick="ntCalc('mod')">A mod B</button>
+      <button class="btn spec" onclick="ntCalc('power')">Aᴮ</button>
+      <button class="btn spec" onclick="ntCalc('digits')">Sum Digits</button>
+      <button class="btn spec" onclick="ntCalc('reverse')">Reverse Num</button>
+      <button class="btn spec" onclick="ntCalc('isPalindrome')">Palindrome?</button>
+      <button class="btn spec" onclick="ntCalc('isArmstrong')">Armstrong?</button>
+      <button class="btn spec" onclick="ntCalc('toBinary')">To Binary</button>
+      <button class="btn spec" onclick="ntCalc('toHex')">To Hex</button>
+      <button class="btn spec" onclick="ntCalc('toOctal')">To Octal</button>
+      <button class="btn spec" onclick="ntCalc('fromBinary')">Binary→Dec</button>
+      <button class="btn spec" onclick="ntCalc('fromHex')">Hex→Dec</button>
+    </div>
+    <div class="result-box" id="nt_result"></div>
+  </div>
+
+  <!-- GEOMETRY PANEL -->
+  <div class="panel" id="panel-geometry">
+    <div id="geo_inputs"></div>
+    <div class="btn-grid g4" style="margin-bottom:10px;">
+      <button class="btn fn" onclick="setGeo('circle')">Circle</button>
+      <button class="btn fn" onclick="setGeo('rectangle')">Rectangle</button>
+      <button class="btn fn" onclick="setGeo('triangle')">Triangle</button>
+      <button class="btn fn" onclick="setGeo('square')">Square</button>
+      <button class="btn fn" onclick="setGeo('trapezoid')">Trapezoid</button>
+      <button class="btn fn" onclick="setGeo('parallelogram')">Parallelogram</button>
+      <button class="btn fn" onclick="setGeo('ellipse')">Ellipse</button>
+      <button class="btn fn" onclick="setGeo('rhombus')">Rhombus</button>
+      <button class="btn fn" onclick="setGeo('sphere')">Sphere</button>
+      <button class="btn fn" onclick="setGeo('cube')">Cube</button>
+      <button class="btn fn" onclick="setGeo('cylinder')">Cylinder</button>
+      <button class="btn fn" onclick="setGeo('cone')">Cone</button>
+      <button class="btn fn" onclick="setGeo('pyramid')">Pyramid</button>
+      <button class="btn fn" onclick="setGeo('cuboid')">Cuboid</button>
+      <button class="btn fn" onclick="setGeo('pentagon')">Pentagon</button>
+      <button class="btn fn" onclick="setGeo('hexagon')">Hexagon</button>
+    </div>
+    <div class="result-box" id="geo_result"></div>
+  </div>
+
+  <!-- PHYSICS PANEL -->
+  <div class="panel" id="panel-physics">
+    <div id="phy_inputs"></div>
+    <div class="btn-grid g4" style="margin-bottom:10px;">
+      <button class="btn op" onclick="setPhy('force')">Force</button>
+      <button class="btn op" onclick="setPhy('velocity')">Velocity</button>
+      <button class="btn op" onclick="setPhy('acceleration')">Acceleration</button>
+      <button class="btn op" onclick="setPhy('momentum')">Momentum</button>
+      <button class="btn op" onclick="setPhy('impulse')">Impulse</button>
+      <button class="btn op" onclick="setPhy('work')">Work</button>
+      <button class="btn op" onclick="setPhy('power')">Power</button>
+      <button class="btn op" onclick="setPhy('ke')">KE</button>
+      <button class="btn op" onclick="setPhy('pe')">PE</button>
+      <button class="btn op" onclick="setPhy('pressure')">Pressure</button>
+      <button class="btn op" onclick="setPhy('density')">Density</button>
+      <button class="btn op" onclick="setPhy('ohm')">Ohm's Law</button>
+      <button class="btn op" onclick="setPhy('frequency')">Frequency</button>
+      <button class="btn op" onclick="setPhy('wavelength')">Wavelength</button>
+      <button class="btn op" onclick="setPhy('gravity')">Free Fall</button>
+      <button class="btn op" onclick="setPhy('projectile')">Projectile</button>
+      <button class="btn op" onclick="setPhy('torque')">Torque</button>
+      <button class="btn op" onclick="setPhy('friction')">Friction</button>
+      <button class="btn op" onclick="setPhy('buoyancy')">Buoyancy</button>
+      <button class="btn op" onclick="setPhy('heat')">Heat (Q=mcΔT)</button>
+      <button class="btn op" onclick="setPhy('emc2')">E=mc²</button>
+      <button class="btn op" onclick="setPhy('centripetal')">Centripetal</button>
+      <button class="btn op" onclick="setPhy('snell')">Snell's Law</button>
+      <button class="btn op" onclick="setPhy('capacitor')">Capacitor Energy</button>
+    </div>
+    <div class="result-box" id="phy_result"></div>
+  </div>
+
+  <!-- FINANCE PANEL -->
+  <div class="panel" id="panel-finance">
+    <div id="fin_inputs"></div>
+    <div class="btn-grid g4" style="margin-bottom:10px;">
+      <button class="btn spec" onclick="setFin('si')">Simple Interest</button>
+      <button class="btn spec" onclick="setFin('ci')">Compound Interest</button>
+      <button class="btn spec" onclick="setFin('emi')">EMI Calculator</button>
+      <button class="btn spec" onclick="setFin('roi')">ROI</button>
+      <button class="btn spec" onclick="setFin('profit')">Profit/Loss</button>
+      <button class="btn spec" onclick="setFin('discount')">Discount</button>
+      <button class="btn spec" onclick="setFin('tax')">Tax Calculator</button>
+      <button class="btn spec" onclick="setFin('gst')">GST Calculator</button>
+      <button class="btn spec" onclick="setFin('inflation')">Inflation</button>
+      <button class="btn spec" onclick="setFin('markup')">Markup</button>
+      <button class="btn spec" onclick="setFin('breakeven')">Break Even</button>
+      <button class="btn spec" onclick="setFin('salary')">Salary Split</button>
+    </div>
+    <div class="result-box" id="fin_result"></div>
+  </div>
+
+  <!-- STATS PANEL -->
+  <div class="panel" id="panel-stats">
+    <div class="input-group">
+      <label>ENTER NUMBERS (comma separated)</label>
+      <input type="text" id="stats_input" placeholder="e.g. 4, 8, 15, 16, 23, 42">
+    </div>
+    <div class="btn-grid g4">
+      <button class="btn fn" onclick="statCalc('mean')">Mean</button>
+      <button class="btn fn" onclick="statCalc('median')">Median</button>
+      <button class="btn fn" onclick="statCalc('mode')">Mode</button>
+      <button class="btn fn" onclick="statCalc('range')">Range</button>
+      <button class="btn fn" onclick="statCalc('variance')">Variance</button>
+      <button class="btn fn" onclick="statCalc('stddev')">Std Dev</button>
+      <button class="btn fn" onclick="statCalc('sum')">Sum</button>
+      <button class="btn fn" onclick="statCalc('product')">Product</button>
+      <button class="btn fn" onclick="statCalc('min')">Min</button>
+      <button class="btn fn" onclick="statCalc('max')">Max</button>
+      <button class="btn fn" onclick="statCalc('count')">Count</button>
+      <button class="btn fn" onclick="statCalc('geomean')">Geo Mean</button>
+      <button class="btn fn" onclick="statCalc('harmean')">Har Mean</button>
+      <button class="btn fn" onclick="statCalc('rms')">RMS</button>
+      <button class="btn fn" onclick="statCalc('q1')">Q1</button>
+      <button class="btn fn" onclick="statCalc('q3')">Q3</button>
+      <button class="btn fn" onclick="statCalc('iqr')">IQR</button>
+      <button class="btn fn" onclick="statCalc('zscore')">Z-Score(1st)</button>
+      <button class="btn fn" onclick="statCalc('skewness')">Skewness</button>
+      <button class="btn fn" onclick="statCalc('all')">All Stats</button>
+    </div>
+    <div class="result-box" id="stats_result"></div>
+  </div>
+
+  <!-- CONVERTER PANEL -->
+  <div class="panel" id="panel-convert">
+    <div class="inputs-row" style="margin-bottom:10px;">
+      <div class="input-group"><label>VALUE</label><input type="number" id="conv_val" placeholder="Enter value"></div>
+      <div class="input-group">
+        <label>CATEGORY</label>
+        <select id="conv_cat" onchange="updateConvUnits()">
+          <option value="length">Length</option>
+          <option value="weight">Weight/Mass</option>
+          <option value="temp">Temperature</option>
+          <option value="area">Area</option>
+          <option value="volume">Volume</option>
+          <option value="speed">Speed</option>
+          <option value="time">Time</option>
+          <option value="energy">Energy</option>
+          <option value="pressure">Pressure</option>
+          <option value="data">Data Storage</option>
+          <option value="angle">Angle</option>
+          <option value="power">Power</option>
+        </select>
+      </div>
+    </div>
+    <div class="inputs-row" style="margin-bottom:10px;">
+      <div class="input-group"><label>FROM</label><select id="conv_from"></select></div>
+      <div class="input-group"><label>TO</label><select id="conv_to"></select></div>
+    </div>
+    <button class="calc-btn" onclick="doConvert()">CONVERT</button>
+    <div class="result-box" id="conv_result"></div>
+  </div>
+
+  <!-- HEALTH & AGE PANEL -->
+  <div class="panel" id="panel-health">
+    <div id="health_inputs"></div>
+    <div class="btn-grid g4" style="margin-bottom:10px;">
+      <button class="btn spec" onclick="setHealth('age')">Age Calculator</button>
+      <button class="btn spec" onclick="setHealth('bmi')">BMI</button>
+      <button class="btn spec" onclick="setHealth('bmr')">BMR</button>
+      <button class="btn spec" onclick="setHealth('calories')">Calories Burn</button>
+      <button class="btn spec" onclick="setHealth('idealweight')">Ideal Weight</button>
+      <button class="btn spec" onclick="setHealth('bodyfat')">Body Fat %</button>
+      <button class="btn spec" onclick="setHealth('heartrate')">Max Heart Rate</button>
+      <button class="btn spec" onclick="setHealth('waterintake')">Water Intake</button>
+      <button class="btn spec" onclick="setHealth('pregnancy')">Pregnancy Due</button>
+      <button class="btn spec" onclick="setHealth('bloodpressure')">BP Category</button>
+      <button class="btn spec" onclick="setHealth('waistHip')">Waist-Hip Ratio</button>
+      <button class="btn spec" onclick="setHealth('sleephours')">Sleep Needed</button>
+    </div>
+    <div class="result-box" id="health_result"></div>
+  </div>
+</div>
+
+<script>
+// ============ DISPLAY ENGINE ============
+let expr = '';
+function append(val) {
+  expr += val;
+  document.getElementById('expr').textContent = expr;
+  document.getElementById('status').textContent = '';
+}
+function clearAll() {
+  expr = '';
+  document.getElementById('expr').textContent = '';
+  document.getElementById('result').textContent = '0';
+  document.getElementById('status').textContent = '';
+}
+function backspace() {
+  expr = expr.slice(0, -1);
+  document.getElementById('expr').textContent = expr;
+}
+function sqr() { if (expr) { expr = `Math.pow(${expr},2)`; document.getElementById('expr').textContent = expr; } }
+function cube() { if (expr) { expr = `Math.pow(${expr},3)`; document.getElementById('expr').textContent = expr; } }
+
+// Provide hyperbolic functions
+function sinh(x) { return Math.sinh(x); }
+function cosh(x) { return Math.cosh(x); }
+function tanh(x) { return Math.tanh(x); }
+function asinh(x) { return Math.asinh(x); }
+function acosh(x) { return Math.acosh(x); }
+function atanh(x) { return Math.atanh(x); }
+
+function calculate() {
+  try {
+    let e = expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    // close unclosed parens
+    let open = (e.match(/\(/g)||[]).length - (e.match(/\)/g)||[]).length;
+    for(let i=0;i<open;i++) e += ')';
+    let r = Function('"use strict"; return (' + e + ')')();
+    if (typeof r === 'number') r = parseFloat(r.toPrecision(12));
+    document.getElementById('result').textContent = r;
+    document.getElementById('status').textContent = '✓ RESULT';
+    expr = String(r);
+    document.getElementById('expr').textContent = e + ' =';
+  } catch(err) {
+    document.getElementById('status').textContent = '✗ ERROR — CHECK EXPRESSION';
+  }
+}
+
+// ============ PANEL SWITCH ============
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============ NUMBER THEORY ============
+function gcd(a,b) { return b===0?Math.abs(a):gcd(b,a%b); }
+function lcm(a,b) { return Math.abs(a*b)/gcd(a,b); }
+function isPrime(n) {
+  if(n<2)return false;if(n===2)return true;if(n%2===0)return false;
+  for(let i=3;i<=Math.sqrt(n);i+=2)if(n%i===0)return false;
+  return true;
+}
+function primeFactors(n) {
+  let f=[]; let d=2;
+  while(n>1){while(n%d===0){f.push(d);n/=d;}d++;}
+  return f;
+}
+function factorial(n) { if(n<=1)return 1; return n*factorial(n-1); }
+function fibonacci(n) { let a=0,b=1; for(let i=0;i<n;i++){let t=b;b=a+b;a=t;} return a; }
+
+function ntCalc(op) {
+  const a = parseFloat(document.getElementById('nt_a').value);
+  const b = parseFloat(document.getElementById('nt_b').value);
+  let res = '';
+  try {
+    switch(op) {
+      case 'lcm': res = `LCM(${a}, ${b}) = ${lcm(a,b)}`; break;
+      case 'gcd': res = `GCD(${a}, ${b}) = ${gcd(a,b)}`; break;
+      case 'isPrime': res = `${a} is ${isPrime(a)?'✓ PRIME':'✗ NOT PRIME'}`; break;
+      case 'factors': {
+        let f=[];for(let i=1;i<=a;i++)if(a%i===0)f.push(i);
+        res = `Factors of ${a}: ${f.join(', ')}`; break;
+      }
+      case 'primeFactors': res = `Prime Factors of ${a}: ${primeFactors(a).join(' × ')}`; break;
+      case 'fibonacci': res = `Fibonacci(${a}) = ${fibonacci(a)}`; break;
+      case 'factorial': res = `${a}! = ${factorial(a)}`; break;
+      case 'nPr': res = `P(${a},${b}) = ${factorial(a)/factorial(a-b)}`; break;
+      case 'nCr': res = `C(${a},${b}) = ${factorial(a)/(factorial(b)*factorial(a-b))}`; break;
+      case 'mod': res = `${a} mod ${b} = ${a%b}`; break;
+      case 'power': res = `${a}^${b} = ${Math.pow(a,b)}`; break;
+      case 'digits': res = `Sum of digits of ${a} = ${String(Math.abs(Math.floor(a))).split('').reduce((s,d)=>s+parseInt(d),0)}`; break;
+      case 'reverse': res = `Reverse of ${a} = ${parseInt(String(Math.abs(Math.floor(a))).split('').reverse().join(''))}`; break;
+      case 'isPalindrome': { let s=String(Math.abs(Math.floor(a))); res = `${a} is ${s===s.split('').reverse().join('')?'✓ PALINDROME':'✗ NOT PALINDROME'}`; break; }
+      case 'isArmstrong': { let s=String(Math.abs(Math.floor(a))); let n=s.length; let sum=s.split('').reduce((acc,d)=>acc+Math.pow(parseInt(d),n),0); res = `${a} is ${sum===Math.abs(Math.floor(a))?'✓ ARMSTRONG':'✗ NOT ARMSTRONG'}`; break; }
+      case 'toBinary': res = `${a} in Binary = ${Math.floor(a).toString(2)}`; break;
+      case 'toHex': res = `${a} in Hex = ${Math.floor(a).toString(16).toUpperCase()}`; break;
+      case 'toOctal': res = `${a} in Octal = ${Math.floor(a).toString(8)}`; break;
+      case 'fromBinary': res = `Binary ${a} = ${parseInt(String(Math.floor(a)),2)} (Decimal)`; break;
+      case 'fromHex': res = `Hex ${a} = ${parseInt(String(a),16)} (Decimal)`; break;
+    }
+  } catch(e) { res = 'Error: check inputs'; }
+  showResult('nt_result', res);
+}
+
+// ============ GEOMETRY ============
+const geoForms = {
+  circle: [{id:'r',label:'Radius'}],
+  rectangle: [{id:'l',label:'Length'},{id:'w',label:'Width'}],
+  triangle: [{id:'a',label:'Base'},{id:'b',label:'Height'},{id:'s1',label:'Side 1'},{id:'s2',label:'Side 2'},{id:'s3',label:'Side 3'}],
+  square: [{id:'s',label:'Side'}],
+  trapezoid: [{id:'a',label:'Side A'},{id:'b',label:'Side B'},{id:'h',label:'Height'}],
+  parallelogram: [{id:'b',label:'Base'},{id:'h',label:'Height'}],
+  ellipse: [{id:'a',label:'Semi-Major Axis'},{id:'b',label:'Semi-Minor Axis'}],
+  rhombus: [{id:'d1',label:'Diagonal 1'},{id:'d2',label:'Diagonal 2'}],
+  sphere: [{id:'r',label:'Radius'}],
+  cube: [{id:'s',label:'Side'}],
+  cylinder: [{id:'r',label:'Radius'},{id:'h',label:'Height'}],
+  cone: [{id:'r',label:'Radius'},{id:'h',label:'Height'}],
+  pyramid: [{id:'b',label:'Base Side'},{id:'h',label:'Height'}],
+  cuboid: [{id:'l',label:'Length'},{id:'w',label:'Width'},{id:'h',label:'Height'}],
+  pentagon: [{id:'s',label:'Side Length'}],
+  hexagon: [{id:'s',label:'Side Length'}]
+};
+let currentGeo = null;
+function setGeo(shape) {
+  currentGeo = shape;
+  const fields = geoForms[shape];
+  let html = `<div class="inputs-row${fields.length>=3?'3':''}">`;
+  fields.forEach(f => {
+    html += `<div class="input-group"><label>${f.label.toUpperCase()}</label><input type="number" id="geo_${f.id}" placeholder="${f.label}"></div>`;
+  });
+  html += `</div><button class="calc-btn" onclick="calcGeo()">CALCULATE ${shape.toUpperCase()}</button>`;
+  document.getElementById('geo_inputs').innerHTML = html;
+  document.getElementById('geo_result').style.display = 'none';
+}
+function g(id) { return parseFloat(document.getElementById('geo_'+id).value)||0; }
+function calcGeo() {
+  let res = ''; const pi = Math.PI;
+  switch(currentGeo) {
+    case 'circle': { let r=g('r'); res=`Area = ${(pi*r*r).toFixed(4)}\nPerimeter (Circumference) = ${(2*pi*r).toFixed(4)}\nDiameter = ${(2*r).toFixed(4)}`; break; }
+    case 'rectangle': { let l=g('l'),w=g('w'); res=`Area = ${(l*w).toFixed(4)}\nPerimeter = ${(2*(l+w)).toFixed(4)}\nDiagonal = ${Math.sqrt(l*l+w*w).toFixed(4)}`; break; }
+    case 'triangle': { let a=g('a'),h=g('b'),s1=g('s1'),s2=g('s2'),s3=g('s3'); let area=(a*h)/2; let s=(s1+s2+s3)/2; let heron=Math.sqrt(s*(s-s1)*(s-s2)*(s-s3)); res=`Area (base×height) = ${area.toFixed(4)}\nArea (Heron's) = ${heron.toFixed(4)}\nPerimeter = ${(s1+s2+s3).toFixed(4)}`; break; }
+    case 'square': { let s=g('s'); res=`Area = ${(s*s).toFixed(4)}\nPerimeter = ${(4*s).toFixed(4)}\nDiagonal = ${(s*Math.sqrt(2)).toFixed(4)}`; break; }
+    case 'trapezoid': { let a=g('a'),b=g('b'),h=g('h'); res=`Area = ${((a+b)*h/2).toFixed(4)}`; break; }
+    case 'parallelogram': { let b=g('b'),h=g('h'); res=`Area = ${(b*h).toFixed(4)}`; break; }
+    case 'ellipse': { let a=g('a'),b=g('b'); res=`Area = ${(pi*a*b).toFixed(4)}\nCircumference ≈ ${(2*pi*Math.sqrt((a*a+b*b)/2)).toFixed(4)}`; break; }
+    case 'rhombus': { let d1=g('d1'),d2=g('d2'); res=`Area = ${(d1*d2/2).toFixed(4)}\nPerimeter = ${(2*Math.sqrt(d1*d1+d2*d2)).toFixed(4)}`; break; }
+    case 'sphere': { let r=g('r'); res=`Volume = ${((4/3)*pi*r*r*r).toFixed(4)}\nSurface Area = ${(4*pi*r*r).toFixed(4)}`; break; }
+    case 'cube': { let s=g('s'); res=`Volume = ${(s*s*s).toFixed(4)}\nSurface Area = ${(6*s*s).toFixed(4)}\nDiagonal = ${(s*Math.sqrt(3)).toFixed(4)}`; break; }
+    case 'cylinder': { let r=g('r'),h=g('h'); res=`Volume = ${(pi*r*r*h).toFixed(4)}\nCurved SA = ${(2*pi*r*h).toFixed(4)}\nTotal SA = ${(2*pi*r*(r+h)).toFixed(4)}`; break; }
+    case 'cone': { let r=g('r'),h=g('h'); let l=Math.sqrt(r*r+h*h); res=`Volume = ${((1/3)*pi*r*r*h).toFixed(4)}\nSlant Height = ${l.toFixed(4)}\nTotal SA = ${(pi*r*(r+l)).toFixed(4)}`; break; }
+    case 'pyramid': { let b=g('b'),h=g('h'); res=`Volume = ${((b*b*h)/3).toFixed(4)}\nBase Area = ${(b*b).toFixed(4)}`; break; }
+    case 'cuboid': { let l=g('l'),w=g('w'),h=g('h'); res=`Volume = ${(l*w*h).toFixed(4)}\nSurface Area = ${(2*(l*w+w*h+h*l)).toFixed(4)}\nDiagonal = ${Math.sqrt(l*l+w*w+h*h).toFixed(4)}`; break; }
+    case 'pentagon': { let s=g('s'); res=`Area = ${((Math.sqrt(25+10*Math.sqrt(5))/4)*s*s).toFixed(4)}\nPerimeter = ${(5*s).toFixed(4)}`; break; }
+    case 'hexagon': { let s=g('s'); res=`Area = ${((3*Math.sqrt(3)/2)*s*s).toFixed(4)}\nPerimeter = ${(6*s).toFixed(4)}`; break; }
+  }
+  showResult('geo_result', res);
+}
+
+// ============ PHYSICS ============
+const phyForms = {
+  force: [{id:'m',label:'Mass (kg)'},{id:'a',label:'Acceleration (m/s²)'}],
+  velocity: [{id:'d',label:'Displacement (m)'},{id:'t',label:'Time (s)'}],
+  acceleration: [{id:'v',label:'Final Vel (m/s)'},{id:'u',label:'Initial Vel (m/s)'},{id:'t',label:'Time (s)'}],
+  momentum: [{id:'m',label:'Mass (kg)'},{id:'v',label:'Velocity (m/s)'}],
+  impulse: [{id:'f',label:'Force (N)'},{id:'t',label:'Time (s)'}],
+  work: [{id:'f',label:'Force (N)'},{id:'d',label:'Displacement (m)'}],
+  power: [{id:'w',label:'Work (J)'},{id:'t',label:'Time (s)'}],
+  ke: [{id:'m',label:'Mass (kg)'},{id:'v',label:'Velocity (m/s)'}],
+  pe: [{id:'m',label:'Mass (kg)'},{id:'h',label:'Height (m)'}],
+  pressure: [{id:'f',label:'Force (N)'},{id:'a',label:'Area (m²)'}],
+  density: [{id:'m',label:'Mass (kg)'},{id:'v',label:'Volume (m³)'}],
+  ohm: [{id:'v',label:'Voltage (V)'},{id:'r',label:'Resistance (Ω)'}],
+  frequency: [{id:'t',label:'Time Period (s)'}],
+  wavelength: [{id:'v',label:'Wave Speed (m/s)'},{id:'f',label:'Frequency (Hz)'}],
+  gravity: [{id:'t',label:'Time (s)'}],
+  projectile: [{id:'v',label:'Init Velocity (m/s)'},{id:'a',label:'Angle (degrees)'}],
+  torque: [{id:'f',label:'Force (N)'},{id:'r',label:'Arm Length (m)'}],
+  friction: [{id:'mu',label:'Coeff. Friction (μ)'},{id:'n',label:'Normal Force (N)'}],
+  buoyancy: [{id:'rho',label:'Fluid Density (kg/m³)'},{id:'v',label:'Volume (m³)'}],
+  heat: [{id:'m',label:'Mass (kg)'},{id:'c',label:'Specific Heat (J/kg·K)'},{id:'dt',label:'Temp Change (K)'}],
+  emc2: [{id:'m',label:'Mass (kg)'}],
+  centripetal: [{id:'m',label:'Mass (kg)'},{id:'v',label:'Velocity (m/s)'},{id:'r',label:'Radius (m)'}],
+  snell: [{id:'n1',label:'n₁ (medium 1)'},{id:'t1',label:'Angle θ₁ (°)'}],
+  capacitor: [{id:'c',label:'Capacitance (F)'},{id:'v',label:'Voltage (V)'}]
+};
+let currentPhy = null;
+function setPhy(name) {
+  currentPhy = name;
+  const fields = phyForms[name];
+  let html = `<div class="inputs-row${fields.length>=3?'3':''}">`;
+  fields.forEach(f => {
+    html += `<div class="input-group"><label>${f.label.toUpperCase()}</label><input type="number" id="phy_${f.id}" placeholder="${f.label}"></div>`;
+  });
+  html += `</div><button class="calc-btn" onclick="calcPhy()">CALCULATE</button>`;
+  document.getElementById('phy_inputs').innerHTML = html;
+  document.getElementById('phy_result').style.display = 'none';
+}
+function p(id) { return parseFloat(document.getElementById('phy_'+id).value)||0; }
+function calcPhy() {
+  let res = ''; const g = 9.81;
+  switch(currentPhy) {
+    case 'force': res = `Force = m×a = ${p('m')} × ${p('a')} = ${(p('m')*p('a')).toFixed(4)} N`; break;
+    case 'velocity': res = `Velocity = d/t = ${p('d')} / ${p('t')} = ${(p('d')/p('t')).toFixed(4)} m/s`; break;
+    case 'acceleration': res = `Acceleration = (v-u)/t = (${p('v')}-${p('u')})/${p('t')} = ${((p('v')-p('u'))/p('t')).toFixed(4)} m/s²`; break;
+    case 'momentum': res = `Momentum = m×v = ${p('m')} × ${p('v')} = ${(p('m')*p('v')).toFixed(4)} kg·m/s`; break;
+    case 'impulse': res = `Impulse = F×t = ${p('f')} × ${p('t')} = ${(p('f')*p('t')).toFixed(4)} N·s`; break;
+    case 'work': res = `Work = F×d = ${p('f')} × ${p('d')} = ${(p('f')*p('d')).toFixed(4)} J`; break;
+    case 'power': res = `Power = W/t = ${p('w')} / ${p('t')} = ${(p('w')/p('t')).toFixed(4)} W`; break;
+    case 'ke': res = `KE = ½mv² = ½ × ${p('m')} × ${p('v')}² = ${(0.5*p('m')*p('v')*p('v')).toFixed(4)} J`; break;
+    case 'pe': res = `PE = mgh = ${p('m')} × ${g} × ${p('h')} = ${(p('m')*g*p('h')).toFixed(4)} J`; break;
+    case 'pressure': res = `Pressure = F/A = ${p('f')} / ${p('a')} = ${(p('f')/p('a')).toFixed(4)} Pa`; break;
+    case 'density': res = `Density = m/V = ${p('m')} / ${p('v')} = ${(p('m')/p('v')).toFixed(4)} kg/m³`; break;
+    case 'ohm': res = `Current I = V/R = ${p('v')}/${p('r')} = ${(p('v')/p('r')).toFixed(4)} A\nPower P = V²/R = ${(p('v')*p('v')/p('r')).toFixed(4)} W`; break;
+    case 'frequency': res = `Frequency = 1/T = 1/${p('t')} = ${(1/p('t')).toFixed(4)} Hz`; break;
+    case 'wavelength': res = `Wavelength = v/f = ${p('v')}/${p('f')} = ${(p('v')/p('f')).toFixed(4)} m`; break;
+    case 'gravity': { let t=p('t'); res = `Velocity = g×t = ${(g*t).toFixed(4)} m/s\nDistance = ½g×t² = ${(0.5*g*t*t).toFixed(4)} m`; break; }
+    case 'projectile': { let v=p('v'),a=p('a')*Math.PI/180; res = `Range = ${((v*v*Math.sin(2*a))/g).toFixed(4)} m\nMax Height = ${((v*v*Math.sin(a)*Math.sin(a))/(2*g)).toFixed(4)} m\nTime of Flight = ${((2*v*Math.sin(a))/g).toFixed(4)} s`; break; }
+    case 'torque': res = `Torque = F×r = ${p('f')} × ${p('r')} = ${(p('f')*p('r')).toFixed(4)} N·m`; break;
+    case 'friction': res = `Friction Force = μ×N = ${p('mu')} × ${p('n')} = ${(p('mu')*p('n')).toFixed(4)} N`; break;
+    case 'buoyancy': res = `Buoyant Force = ρ×V×g = ${p('rho')} × ${p('v')} × ${g} = ${(p('rho')*p('v')*g).toFixed(4)} N`; break;
+    case 'heat': res = `Heat Q = mcΔT = ${p('m')} × ${p('c')} × ${p('dt')} = ${(p('m')*p('c')*p('dt')).toFixed(4)} J`; break;
+    case 'emc2': { let c=3e8; res = `E = mc² = ${p('m')} × (3×10⁸)² = ${(p('m')*c*c).toExponential(4)} J`; break; }
+    case 'centripetal': res = `Centripetal Force = mv²/r = ${p('m')} × ${p('v')}² / ${p('r')} = ${(p('m')*p('v')*p('v')/p('r')).toFixed(4)} N`; break;
+    case 'snell': { let n1=p('n1'),t1=p('t1')*Math.PI/180; let sinT2=n1*Math.sin(t1); res = `sin(θ₂) = n₁/n₂ × sin(θ₁) = ${sinT2.toFixed(4)}\nNote: divide by n₂ for refracted angle`; break; }
+    case 'capacitor': res = `Energy = ½CV² = ½ × ${p('c')} × ${p('v')}² = ${(0.5*p('c')*p('v')*p('v')).toFixed(4)} J`; break;
+  }
+  showResult('phy_result', res);
+}
+
+// ============ FINANCE ============
+const finForms = {
+  si: [{id:'p',label:'Principal (₹)'},{id:'r',label:'Rate (%/yr)'},{id:'t',label:'Time (years)'}],
+  ci: [{id:'p',label:'Principal (₹)'},{id:'r',label:'Rate (%/yr)'},{id:'t',label:'Time (years)'},{id:'n',label:'Compoundings/yr'}],
+  emi: [{id:'p',label:'Loan Amount (₹)'},{id:'r',label:'Interest Rate (%/yr)'},{id:'n',label:'Tenure (months)'}],
+  roi: [{id:'g',label:'Gain (₹)'},{id:'c',label:'Cost (₹)'}],
+  profit: [{id:'sp',label:'Selling Price (₹)'},{id:'cp',label:'Cost Price (₹)'}],
+  discount: [{id:'p',label:'Original Price (₹)'},{id:'d',label:'Discount (%)'}],
+  tax: [{id:'income',label:'Income (₹)'},{id:'rate',label:'Tax Rate (%)'}],
+  gst: [{id:'price',label:'Price (₹)'},{id:'gst',label:'GST Rate (%)'}],
+  inflation: [{id:'p',label:'Current Price (₹)'},{id:'i',label:'Inflation Rate (%)'},{id:'y',label:'Years'}],
+  markup: [{id:'cost',label:'Cost Price (₹)'},{id:'m',label:'Markup (%)'}],
+  breakeven: [{id:'fc',label:'Fixed Costs (₹)'},{id:'sp',label:'Selling Price/Unit (₹)'},{id:'vc',label:'Variable Cost/Unit (₹)'}],
+  salary: [{id:'gross',label:'Gross Salary (₹/month)'}]
+};
+let currentFin = null;
+function setFin(name) {
+  currentFin = name;
+  const fields = finForms[name];
+  let html = `<div class="inputs-row${fields.length>=3?'3':''}">`;
+  fields.forEach(f => {
+    html += `<div class="input-group"><label>${f.label.toUpperCase()}</label><input type="number" id="fin_${f.id}" placeholder="${f.label}"></div>`;
+  });
+  html += `</div><button class="calc-btn" onclick="calcFin()">CALCULATE</button>`;
+  document.getElementById('fin_inputs').innerHTML = html;
+  document.getElementById('fin_result').style.display = 'none';
+}
+function fi(id) { return parseFloat(document.getElementById('fin_'+id).value)||0; }
+function calcFin() {
+  let res = '';
+  switch(currentFin) {
+    case 'si': { let si=fi('p')*fi('r')*fi('t')/100; res=`Simple Interest = ₹${si.toFixed(2)}\nTotal Amount = ₹${(fi('p')+si).toFixed(2)}`; break; }
+    case 'ci': { let n=fi('n')||1; let a=fi('p')*Math.pow(1+(fi('r')/(100*n)),n*fi('t')); res=`Compound Interest = ₹${(a-fi('p')).toFixed(2)}\nTotal Amount = ₹${a.toFixed(2)}`; break; }
+    case 'emi': { let r=fi('r')/(12*100); let n=fi('n'); let emi=fi('p')*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1); res=`EMI = ₹${emi.toFixed(2)}\nTotal Payment = ₹${(emi*n).toFixed(2)}\nTotal Interest = ₹${(emi*n-fi('p')).toFixed(2)}`; break; }
+    case 'roi': res=`ROI = ${((fi('g')-fi('c'))/fi('c')*100).toFixed(2)}%`; break;
+    case 'profit': { let p=fi('sp')-fi('cp'); res=`${p>=0?'Profit':'Loss'} = ₹${Math.abs(p).toFixed(2)}\n${p>=0?'Profit':'Loss'} % = ${(Math.abs(p)/fi('cp')*100).toFixed(2)}%`; break; }
+    case 'discount': { let d=fi('p')*fi('d')/100; res=`Discount = ₹${d.toFixed(2)}\nFinal Price = ₹${(fi('p')-d).toFixed(2)}\nYou Save = ₹${d.toFixed(2)}`; break; }
+    case 'tax': { let t=fi('income')*fi('rate')/100; res=`Tax = ₹${t.toFixed(2)}\nNet Income = ₹${(fi('income')-t).toFixed(2)}`; break; }
+    case 'gst': { let g=fi('price')*fi('gst')/100; res=`GST Amount = ₹${g.toFixed(2)}\nTotal (incl. GST) = ₹${(fi('price')+g).toFixed(2)}\nSGST = ₹${(g/2).toFixed(2)} | CGST = ₹${(g/2).toFixed(2)}`; break; }
+    case 'inflation': res=`Future Price = ₹${(fi('p')*Math.pow(1+fi('i')/100,fi('y'))).toFixed(2)}`; break;
+    case 'markup': { let m=fi('cost')*fi('m')/100; res=`Markup Amount = ₹${m.toFixed(2)}\nSelling Price = ₹${(fi('cost')+m).toFixed(2)}`; break; }
+    case 'breakeven': res=`Break Even Units = ${Math.ceil(fi('fc')/(fi('sp')-fi('vc')))}\nBreak Even Revenue = ₹${(Math.ceil(fi('fc')/(fi('sp')-fi('vc')))*fi('sp')).toFixed(2)}`; break;
+    case 'salary': { let g=fi('gross'); let pf=g*0.12; let tax=g>50000?(g-50000)*0.05:0; res=`Gross: ₹${g.toFixed(2)}\nPF (12%) = ₹${pf.toFixed(2)}\nEst. Tax = ₹${tax.toFixed(2)}\nApprox Net = ₹${(g-pf-tax).toFixed(2)}`; break; }
+  }
+  showResult('fin_result', res);
+}
+
+// ============ STATISTICS ============
+function statCalc(op) {
+  const raw = document.getElementById('stats_input').value;
+  const nums = raw.split(',').map(n=>parseFloat(n.trim())).filter(n=>!isNaN(n));
+  if(nums.length===0){showResult('stats_result','Enter valid numbers');return;}
+  const sum = nums.reduce((a,b)=>a+b,0);
+  const mean = sum/nums.length;
+  const sorted = [...nums].sort((a,b)=>a-b);
+  const n = nums.length;
+  function variance(){ return nums.reduce((a,b)=>a+Math.pow(b-mean,2),0)/n; }
+  function median(arr){ let s=[...arr].sort((a,b)=>a-b); return s.length%2===0?(s[s.length/2-1]+s[s.length/2])/2:s[Math.floor(s.length/2)]; }
+  let res='';
+  switch(op){
+    case 'mean': res=`Mean = ${mean.toFixed(6)}`; break;
+    case 'median': res=`Median = ${median(nums).toFixed(6)}`; break;
+    case 'mode': { let freq={}; nums.forEach(n=>{freq[n]=(freq[n]||0)+1;}); let max=Math.max(...Object.values(freq)); let mode=Object.keys(freq).filter(k=>freq[k]===max).map(Number); res=`Mode = ${mode.join(', ')}`; break; }
+    case 'range': res=`Range = ${Math.max(...nums)-Math.min(...nums)}`; break;
+    case 'variance': res=`Variance = ${variance().toFixed(6)}`; break;
+    case 'stddev': res=`Std Deviation = ${Math.sqrt(variance()).toFixed(6)}`; break;
+    case 'sum': res=`Sum = ${sum}`; break;
+    case 'product': res=`Product = ${nums.reduce((a,b)=>a*b,1)}`; break;
+    case 'min': res=`Min = ${Math.min(...nums)}`; break;
+    case 'max': res=`Max = ${Math.max(...nums)}`; break;
+    case 'count': res=`Count = ${n}`; break;
+    case 'geomean': res=`Geometric Mean = ${Math.pow(nums.reduce((a,b)=>a*b,1),1/n).toFixed(6)}`; break;
+    case 'harmean': res=`Harmonic Mean = ${(n/nums.reduce((a,b)=>a+1/b,0)).toFixed(6)}`; break;
+    case 'rms': res=`RMS = ${Math.sqrt(nums.reduce((a,b)=>a+b*b,0)/n).toFixed(6)}`; break;
+    case 'q1': { let mid=Math.floor(n/2); res=`Q1 = ${median(sorted.slice(0,mid)).toFixed(6)}`; break; }
+    case 'q3': { let mid=Math.ceil(n/2); res=`Q3 = ${median(sorted.slice(mid)).toFixed(6)}`; break; }
+    case 'iqr': { let mid1=Math.floor(n/2),mid2=Math.ceil(n/2); let q1=median(sorted.slice(0,mid1)),q3=median(sorted.slice(mid2)); res=`IQR = Q3 - Q1 = ${(q3-q1).toFixed(6)}`; break; }
+    case 'zscore': { let sd=Math.sqrt(variance()); res=`Z-score of first value (${nums[0]}) = ${((nums[0]-mean)/sd).toFixed(6)}`; break; }
+    case 'skewness': { let sd=Math.sqrt(variance()); let sk=nums.reduce((a,b)=>a+Math.pow((b-mean)/sd,3),0)/n; res=`Skewness = ${sk.toFixed(6)}`; break; }
+    case 'all': {
+      let sd=Math.sqrt(variance());
+      let mid=Math.floor(n/2);
+      let q1=median(sorted.slice(0,mid)); let q3=median(sorted.slice(Math.ceil(n/2)));
+      res=`Count: ${n}\nSum: ${sum}\nMean: ${mean.toFixed(4)}\nMedian: ${median(nums).toFixed(4)}\nStd Dev: ${sd.toFixed(4)}\nVariance: ${variance().toFixed(4)}\nMin: ${Math.min(...nums)}\nMax: ${Math.max(...nums)}\nRange: ${Math.max(...nums)-Math.min(...nums)}\nQ1: ${q1.toFixed(4)}\nQ3: ${q3.toFixed(4)}\nIQR: ${(q3-q1).toFixed(4)}`;
+      break;
+    }
+  }
+  showResult('stats_result', res);
+}
+
+// ============ CONVERTER ============
+const convUnits = {
+  length: ['meter','kilometer','centimeter','millimeter','inch','foot','yard','mile','nautical mile','light year'],
+  weight: ['kilogram','gram','milligram','pound','ounce','ton','stone'],
+  temp: ['Celsius','Fahrenheit','Kelvin','Rankine'],
+  area: ['sq meter','sq kilometer','sq centimeter','sq foot','sq inch','acre','hectare'],
+  volume: ['liter','milliliter','cubic meter','gallon (US)','quart','pint','cup','fluid oz'],
+  speed: ['m/s','km/h','mph','knot','ft/s'],
+  time: ['second','minute','hour','day','week','month','year'],
+  energy: ['joule','kilojoule','calorie','kilocalorie','watt-hour','electronvolt'],
+  pressure: ['pascal','bar','atm','psi','mmHg','torr'],
+  data: ['byte','kilobyte','megabyte','gigabyte','terabyte','bit'],
+  angle: ['degree','radian','gradian','turn'],
+  power: ['watt','kilowatt','megawatt','horsepower','BTU/hr']
+};
+const toBase = {
+  length:{meter:1,kilometer:1000,centimeter:0.01,millimeter:0.001,inch:0.0254,foot:0.3048,yard:0.9144,mile:1609.34,'nautical mile':1852,'light year':9.461e15},
+  weight:{kilogram:1,gram:0.001,milligram:0.000001,pound:0.453592,ounce:0.0283495,ton:1000,stone:6.35029},
+  area:{'sq meter':1,'sq kilometer':1e6,'sq centimeter':0.0001,'sq foot':0.092903,'sq inch':0.00064516,acre:4046.86,hectare:10000},
+  volume:{liter:1,milliliter:0.001,'cubic meter':1000,'gallon (US)':3.78541,quart:0.946353,pint:0.473176,cup:0.236588,'fluid oz':0.0295735},
+  speed:{'m/s':1,'km/h':0.277778,mph:0.44704,knot:0.514444,'ft/s':0.3048},
+  time:{second:1,minute:60,hour:3600,day:86400,week:604800,month:2629800,year:31557600},
+  energy:{joule:1,kilojoule:1000,calorie:4.184,kilocalorie:4184,'watt-hour':3600,electronvolt:1.602e-19},
+  pressure:{pascal:1,bar:100000,atm:101325,psi:6894.76,mmHg:133.322,torr:133.322},
+  data:{byte:1,kilobyte:1024,megabyte:1048576,gigabyte:1073741824,terabyte:1099511627776,bit:0.125},
+  angle:{degree:1,radian:180/Math.PI,gradian:0.9,turn:360},
+  power:{watt:1,kilowatt:1000,megawatt:1e6,horsepower:745.7,'BTU/hr':0.29307}
+};
+function updateConvUnits() {
+  const cat = document.getElementById('conv_cat').value;
+  const units = convUnits[cat];
+  ['conv_from','conv_to'].forEach((id,i) => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = units.map((u,j)=>`<option value="${u}" ${j===i?'selected':''}>${u}</option>`).join('');
+  });
+}
+function doConvert() {
+  const cat = document.getElementById('conv_cat').value;
+  const val = parseFloat(document.getElementById('conv_val').value);
+  const from = document.getElementById('conv_from').value;
+  const to = document.getElementById('conv_to').value;
+  if(isNaN(val)){showResult('conv_result','Enter a value');return;}
+  let result;
+  if(cat==='temp'){
+    let c;
+    if(from==='Celsius') c=val;
+    else if(from==='Fahrenheit') c=(val-32)*5/9;
+    else if(from==='Kelvin') c=val-273.15;
+    else if(from==='Rankine') c=(val-491.67)*5/9;
+    if(to==='Celsius') result=c;
+    else if(to==='Fahrenheit') result=c*9/5+32;
+    else if(to==='Kelvin') result=c+273.15;
+    else if(to==='Rankine') result=(c+273.15)*9/5;
+  } else {
+    const base = val * toBase[cat][from];
+    result = base / toBase[cat][to];
+  }
+  showResult('conv_result', `${val} ${from} = ${result.toPrecision(8)} ${to}`);
+}
+updateConvUnits();
+
+// ============ HEALTH & AGE ============
+const healthForms = {
+  age: [{id:'dob',label:'Date of Birth',type:'date'}],
+  bmi: [{id:'w',label:'Weight (kg)'},{id:'h',label:'Height (cm)'}],
+  bmr: [{id:'w',label:'Weight (kg)'},{id:'h',label:'Height (cm)'},{id:'a',label:'Age (years)'}],
+  calories: [{id:'w',label:'Weight (kg)'},{id:'d',label:'Duration (min)'},{id:'met',label:'MET Value (e.g. 4=walk,8=run)'}],
+  idealweight: [{id:'h',label:'Height (cm)'}],
+  bodyfat: [{id:'w',label:'Waist (cm)'},{id:'h',label:'Height (cm)'}],
+  heartrate: [{id:'a',label:'Age (years)'}],
+  waterintake: [{id:'w',label:'Weight (kg)'}],
+  pregnancy: [{id:'lmp',label:'Last Menstrual Period',type:'date'}],
+  bloodpressure: [{id:'sys',label:'Systolic (mmHg)'},{id:'dia',label:'Diastolic (mmHg)'}],
+  waistHip: [{id:'w',label:'Waist (cm)'},{id:'h',label:'Hip (cm)'}],
+  sleephours: [{id:'a',label:'Age (years)'}]
+};
+let currentHealth = null;
+function setHealth(name) {
+  currentHealth = name;
+  const fields = healthForms[name];
+  let html = `<div class="inputs-row${fields.length>=3?'3':''}">`;
+  fields.forEach(f => {
+    html += `<div class="input-group"><label>${f.label.toUpperCase()}</label><input type="${f.type||'number'}" id="health_${f.id}" placeholder="${f.label}"></div>`;
+  });
+  html += `</div><button class="calc-btn" onclick="calcHealth()">CALCULATE</button>`;
+  document.getElementById('health_inputs').innerHTML = html;
+  document.getElementById('health_result').style.display = 'none';
+}
+function hi(id) { return parseFloat(document.getElementById('health_'+id).value)||0; }
+function hs(id) { return document.getElementById('health_'+id).value; }
+function calcHealth() {
+  let res = '';
+  switch(currentHealth) {
+    case 'age': {
+      const dob = new Date(hs('dob'));
+      const now = new Date();
+      let years = now.getFullYear()-dob.getFullYear();
+      let months = now.getMonth()-dob.getMonth();
+      let days = now.getDate()-dob.getDate();
+      if(days<0){months--;days+=30;}
+      if(months<0){years--;months+=12;}
+      res=`Age: ${years} years, ${months} months, ${days} days\nTotal Days Lived: ${Math.floor((now-dob)/86400000)}\nNext Birthday in: ${Math.floor((new Date(now.getFullYear()+(now>new Date(now.getFullYear(),dob.getMonth(),dob.getDate())?1:0),dob.getMonth(),dob.getDate())-now)/86400000)} days`;
+      break;
+    }
+    case 'bmi': {
+      const bmi = hi('w')/Math.pow(hi('h')/100,2);
+      let cat = bmi<18.5?'Underweight':bmi<25?'Normal weight':bmi<30?'Overweight':'Obese';
+      res=`BMI = ${bmi.toFixed(2)}\nCategory: ${cat}`;
+      break;
+    }
+    case 'bmr': {
+      const bmr = 88.362+(13.397*hi('w'))+(4.799*hi('h'))-(5.677*hi('a'));
+      res=`BMR (Mifflin) = ${bmr.toFixed(2)} calories/day\nSedentary: ${(bmr*1.2).toFixed(0)} cal\nModerate: ${(bmr*1.55).toFixed(0)} cal\nActive: ${(bmr*1.725).toFixed(0)} cal`;
+      break;
+    }
+    case 'calories': {
+      const cal = hi('met')*hi('w')*hi('d')/200;
+      res=`Calories Burned = ${cal.toFixed(1)} kcal`;
+      break;
+    }
+    case 'idealweight': {
+      const h=hi('h'); const base=50+0.9*(h-152);
+      res=`Ideal Weight (Devine): ${base.toFixed(1)} – ${(base+5).toFixed(1)} kg`;
+      break;
+    }
+    case 'bodyfat': {
+      const bri = 364.2-365.5/Math.sqrt(1-Math.pow((hi('w')/(2*Math.PI*hi('h')*0.5)),2));
+      res=`Body Roundness Index (BRI) = ${bri.toFixed(2)}`; break;
+    }
+    case 'heartrate': res=`Max Heart Rate = ${220-hi('a')} bpm\nTarget Zone (50-85%): ${Math.round((220-hi('a'))*0.5)} – ${Math.round((220-hi('a'))*0.85)} bpm`; break;
+    case 'waterintake': res=`Recommended Water = ${(hi('w')*0.033).toFixed(2)} liters/day\n= ${(hi('w')*0.033*1000).toFixed(0)} ml\n= ${Math.ceil(hi('w')*0.033*1000/250)} glasses (250ml each)`; break;
+    case 'pregnancy': {
+      const lmp = new Date(hs('lmp'));
+      const due = new Date(lmp); due.setDate(due.getDate()+280);
+      const now = new Date();
+      const weeks = Math.floor((now-lmp)/604800000);
+      res=`Estimated Due Date: ${due.toDateString()}\nCurrent Week: ${weeks}\nTrimester: ${weeks<=12?'1st':weeks<=28?'2nd':'3rd'}`;
+      break;
+    }
+    case 'bloodpressure': {
+      const s=hi('sys'),d=hi('dia');
+      let cat='';
+      if(s<120&&d<80) cat='✓ Normal';
+      else if(s<130&&d<80) cat='⚠ Elevated';
+      else if(s<140||d<90) cat='⚠ High Stage 1';
+      else if(s>=140||d>=90) cat='⚠ High Stage 2';
+      if(s>180||d>120) cat='🚨 Hypertensive Crisis — Seek Medical Help';
+      res=`Blood Pressure: ${s}/${d} mmHg\nCategory: ${cat}`;
+      break;
+    }
+    case 'waistHip': { const r=hi('w')/hi('h'); res=`Waist-Hip Ratio = ${r.toFixed(3)}\nRisk: ${r<0.80?'Low':r<0.85?'Moderate':'High'}`; break; }
+    case 'sleephours': { const a=hi('a'); let rec=a<6?'11-14 hrs':a<14?'9-11 hrs':a<18?'8-10 hrs':a<65?'7-9 hrs':'7-8 hrs'; res=`Recommended Sleep for age ${a}: ${rec}`; break; }
+  }
+  showResult('health_result', res);
+}
+
+function showResult(id, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.style.display = 'block';
+}
+
+// keyboard support
+document.addEventListener('keydown', e => {
+  const panels = ['basic','scientific'];
+  const activePanel = document.querySelector('.panel.active').id.replace('panel-','');
+  if(!panels.includes(activePanel)) return;
+  if(e.key>='0'&&e.key<='9') append(e.key);
+  else if(['+','-','*','/','(',')','.','^','%'].includes(e.key)) append(e.key);
+  else if(e.key==='Enter'||e.key==='=') calculate();
+  else if(e.key==='Backspace') backspace();
+  else if(e.key==='Escape') clearAll();
+});
+
+// init geo
+setGeo('circle');
+setPhy('force');
+setFin('si');
+setHealth('age');
+</script>
+</body>
+</html>
